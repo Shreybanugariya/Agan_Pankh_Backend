@@ -72,14 +72,14 @@ httpServer.listen(process.env.PORT, '0.0.0.0', () => console.green(`Spinning on 
 cron.schedule('*/10 * * * * *', async () => {
     try {
       const currentTime = new Date();
-      const expiredSessions = await TestSession.find({ endTime: { $lte: currentTime } });
-  
-      for (const session of expiredSessions) {
-        console.log('in for loop')
-        const { userId, testId } = session
-        await submitTestAndCalulateResult({ userId, testId });
-        await TestSession.findByIdAndDelete(session._id);
-      }
+      const expiredSessions = await TestSession.find({ endTime: { $lte: currentTime } }).lean();
+      if (expiredSessions.length) {
+            for (const session of expiredSessions) {
+                const { userId, testId } = session
+                await submitTestAndCalulateResult({ userId, testId });
+                await TestSession.findByIdAndDelete(session._id);
+            }
+        }
     } catch (error) {
       console.error('Error processing cron job:', error);
     }
