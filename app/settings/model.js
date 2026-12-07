@@ -11,8 +11,9 @@ const Settings = mongoose.model('Settings', settingsSchema);
 Settings.getPricing = async () => {
     const settings = await Settings.findOne({}).lean()
     return {
-        premiumPrice: settings?.premiumPrice ?? Number(process.env.PREMINUM_AMOUNT || 9900) / 100,
-        promoPrice: settings?.promoPrice ?? Number(process.env.DISCOUNT_AMOUNT || 4900) / 100,
+        // Until the admin saves prices, keep the old fixed ones (the PREMINUM_AMOUNT/DISCOUNT_AMOUNT env vars were never used)
+        premiumPrice: settings?.premiumPrice ?? 99,
+        promoPrice: settings?.promoPrice ?? 49,
     }
 }
 
